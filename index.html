@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Оценка пользователя</title>
+<!-- Подключение Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Стиль страницы -->
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f4f8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #333;
+  }
+
+  h1 {
+    margin-top: 30px;
+    font-size: 2.5em;
+    color: #6c5ce7;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+  }
+
+  /* Оформление карточки */
+  .container {
+    width: 90%;
+    max-width: 900px;
+    margin: 40px 20px;
+  }
+
+  .card {
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Заголовки */
+  h2 {
+    margin-bottom: 15px;
+    color: #55efc4;
+    font-size: 2em;
+  }
+
+  h3 {
+    margin-top: 25px;
+    margin-bottom: 10px;
+    color: #81ecec;
+    font-size: 1.4em;
+  }
+
+  /* Форма */
+  form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Поля */
+  label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    font-size: 1.1em;
+  }
+
+  input[type=number], select {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #dfe6e9;
+    font-size: 1em;
+    outline: none;
+    width: 60%;
+    max-width: 120px;
+    transition: border-color 0.3s;
+  }
+
+  input[type=number]:focus, select:focus {
+    border-color: #6c5ce7;
+  }
+
+  /* Кнопки */
+  button {
+    margin-top: 25px;
+    padding: 14px 25px;
+    font-size: 1.1em;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  /* Основная кнопка */
+  #submitBtn {
+    background-color: #6c5ce7;
+    color: #fff;
+  }
+
+  #submitBtn:hover {
+    background-color: #5a4fcf;
+  }
+
+  /* Кнопка скачать */
+  #downloadDataBtn {
+    background-color: #00b894;
+    margin-top: 40px;
+  }
+
+  #downloadDataBtn:hover {
+    background-color: #019b83;
+  }
+
+  /* Блок статистики */
+  #statistics {
+    display: none;
+    margin-top: 50px;
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    padding: 30px;
+  }
+
+  #statistics h2 {
+    margin-bottom: 20px;
+    color: #00cec9;
+    text-align: center;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  li {
+    margin-bottom: 12px;
+    font-size: 1.2em;
+  }
+
+  /* График */
+  #ageChartContainer {
+    margin-top: 25px;
+    width: 100%;
+    max-width: 600px;
+  }
+
+  canvas {
+    background: #dfe6e9;
+    border-radius: 10px;
+  }
+
+  /* Стиль для блока проверки пароля */
+  .password-check {
+    margin-top: 20px;
+    text-align: center;
+  }
+
+  .password-check input {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #dfe6e9;
+    font-size: 1em;
+    width: 200px;
+  }
+
+  .password-check button {
+    padding: 8px 16px;
+    margin-left: 10px;
+    background-color: #0984e3;
+    color: #fff;
+  }
+
+  .password-check button:hover {
+    background-color: #0077b6;
+  }
+
+  #passwordMessage {
+    margin-top: 10px;
+    font-size: 1em;
+  }
+</style>
+</head>
+<body>
+
+<h1>Оцените пользователя</h1>
+
+<div class="container">
+  <div class="card">
+    <!-- Форма опроса -->
+    <form id="ratingForm">
+      <h2>Параметры (от 1 до 10)</h2>
+      
+      <label>
+        Уверенность:
+        <input type="number" name="confidence" min="1" max="10" required />
+      </label>
+      
+      <label>
+        Чувствительность:
+        <input type="number" name="sensitivity" min="1" max="10" required />
+      </label>
+      
+      <label>
+        Инициативность:
+        <input type="number" name="initiative" min="1" max="10" required />
+      </label>
+      
+      <label>
+        Адаптивность:
+        <input type="number" name="adaptability" min="1" max="10" required />
+      </label>
+      
+      <label>
+        Общее впечатление:
+        <input type="number" name="impression" min="1" max="10" required />
+      </label>
+
+      <h3>Дополнительные параметры</h3>
+      
+      <label>
+        Пол:
+        <select name="gender" required>
+          <option value="">Выберите</option>
+          <option value="М">М</option>
+          <option value="Ж">Ж</option>
+        </select>
+      </label>
+      
+      <label>
+        Возраст:
+        <select name="age" required>
+          <option value="">Выберите</option>
+          <option value="до 25">до 25</option>
+          <option value="25-35">25–35</option>
+          <option value="35+">35+</option>
+        </select>
+      </label>
+
+      <button type="submit" id="submitBtn">Отправить отзыв</button>
+    </form>
+
+    <!-- Блок для проверки пароля -->
+    <div class="password-check">
+      <input type="password" id="downloadPassword" placeholder="Введите пароль для скачивания" />
+      <button id="checkPasswordBtn">Проверить пароль</button>
+      <div id="passwordMessage"></div>
+    </div>
+
+    <!-- Кнопка скачивания (по умолчанию отключена) -->
+    <button id="downloadDataBtn" disabled>Скачать все данные</button>
+  </div>
+</div>
+
+<!-- Блок статистики и графика -->
+<div id="statistics">
+  <h2>Статистика</h2>
+  <p>Средние оценки по параметрам:</p>
+  <ul>
+    <li>Уверенность: <span id="avg-confidence">0</span></li>
+    <li>Чувствительность: <span id="avg-sensitivity">0</span></li>
+    <li>Инициативность: <span id="avg-initiative">0</span></li>
+    <li>Адаптивность: <span id="avg-adaptability">0</span></li>
+    <li>Общее впечатление: <span id="avg-impression">0</span></li>
+  </ul>
+  <h3>Гистограмма по возрастам</h3>
+  <div id="ageChartContainer">
+    <canvas id="ageChart" width="400" height="250"></canvas>
+  </div>
+</div>
+
+<!-- Скрипт -->
+<script>
+  const form = document.getElementById('ratingForm');
+
+  const averagesIds = {
+    confidence: 'avg-confidence',
+    sensitivity: 'avg-sensitivity',  
+    initiative: 'avg-initiative',
+    adaptability: 'avg-adaptability',
+    impression: 'avg-impression'
+  };
+
+  const storageKey = 'ratings';
+
+  let ratingsData = JSON.parse(localStorage.getItem(storageKey)) || [];
+
+  function saveData() {
+    localStorage.setItem(storageKey, JSON.stringify(ratingsData));
+  }
+
+  function updateStatistics() {
+    if (ratingsData.length === 0) {
+      for (const key in averagesIds) {
+        document.getElementById(averagesIds[key]).textContent = '0';
+      }
+      drawAgeHistogram({});
+      document.getElementById('statistics').style.display = 'none';
+      return;
+    }
+
+    const sums = {
+      confidence: 0,
+      sensitivity: 0,
+      initiative: 0,
+      adaptability: 0,
+      impression: 0
+    };
+
+    const ageCounts = {
+      'до 25': 0,
+      '25-35': 0,
+      '35+': 0
+    };
+
+    ratingsData.forEach(r => {
+      sums.confidence += r.confidence;
+      sums.sensitivity += r.sensitivity;
+      sums.initiative += r.initiative;
+      sums.adaptability += r.adaptability;
+      sums.impression += r.impression;
+
+      if (ageCounts.hasOwnProperty(r.age)) {
+        ageCounts[r.age]++;
+      }
+    });
+
+    const count = ratingsData.length;
+
+    document.getElementById(averagesIds.confidence).textContent = (sums.confidence / count).toFixed(2);
+    document.getElementById(averagesIds.sensitivity).textContent = (sums.sensitivity / count).toFixed(2);
+    document.getElementById(averagesIds.initiative).textContent = (sums.initiative / count).toFixed(2);
+    document.getElementById(averagesIds.adaptability).textContent = (sums.adaptability / count).toFixed(2);
+    document.getElementById(averagesIds.impression).textContent = (sums.impression / count).toFixed(2);
+
+    drawAgeHistogram(ageCounts);
+    document.getElementById('statistics').style.display = 'block';
+  }
+
+  let ageChartInstance = null;
+
+  function drawAgeHistogram(data) {
+    const ctx = document.getElementById('ageChart').getContext('2d');
+
+    if (ageChartInstance) {
+      ageChartInstance.destroy();
+    }
+
+    ageChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: Object.keys(data),
+        datasets: [{
+          label: 'Количество отзывов',
+          data: Object.values(data),
+          backgroundColor: ['#74b9ff', '#a29bfe', '#fab1a0']
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { precision:0 }
+          }
+        }
+      }
+    });
+  }
+
+  // Инициализация
+  updateStatistics();
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(form);
+    const rating = {
+      confidence: Number(formData.get('confidence')),
+      sensitivity: Number(formData.get('sensitivity')),
+      initiative: Number(formData.get('initiative')),
+      adaptability: Number(formData.get('adaptability')),
+      impression: Number(formData.get('impression')),
+      gender: formData.get('gender'),
+      age: formData.get('age')
+    };
+
+    ratingsData.push(rating);
+    saveData();
+    updateStatistics();
+    form.reset();
+  });
+
+  // Обработка проверки пароля
+  const downloadBtn = document.getElementById('downloadDataBtn');
+  const checkPasswordBtn = document.getElementById('checkPasswordBtn');
+  const passwordInput = document.getElementById('downloadPassword');
+  const passwordMessage = document.getElementById('passwordMessage');
+
+  // Изначально отключена
+  downloadBtn.disabled = true;
+
+  checkPasswordBtn.addEventListener('click', () => {
+    const inputPassword = passwordInput.value;
+    if (inputPassword === '123321') {
+      passwordMessage.style.color = 'green';
+      passwordMessage.textContent = 'Пароль верный. Теперь можно скачивать данные.';
+      downloadBtn.disabled = false;
+    } else {
+      passwordMessage.style.color = 'red';
+      passwordMessage.textContent = 'Неверный пароль!';
+      downloadBtn.disabled = true;
+    }
+  });
+
+  // Обработчик скачивания
+  document.getElementById('downloadDataBtn').addEventListener('click', () => {
+    const dataStr = JSON.stringify({ ratings: ratingsData }, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ratings_data.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+</script>
+
+</body>
+</html>
